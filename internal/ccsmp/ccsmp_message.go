@@ -134,6 +134,23 @@ func SolClientMessageGetXMLAttachmentAsBytes(messageP SolClientMessagePt) ([]byt
 	return C.GoBytes(dataPtr, C.int(size)), true
 }
 
+// SolClientMessageSetXMLAttachmentAsBytes function
+//
+// The XML content part is the part a JMS TextMessage body is carried in, so this is
+// what a JMS-compatible publisher writes. It is set with solClient_msg_setXml, which
+// copies the bytes into the message, rather than with solClient_msg_setXmlPtr: the
+// pointer variant makes the message reference the given buffer until the message is
+// acknowledged, and a Go slice cannot be held that long.
+// An empty payload returns nil and leaves the part unset.
+func SolClientMessageSetXMLAttachmentAsBytes(messageP SolClientMessagePt, arr []byte) *SolClientErrorInfoWrapper {
+	if len(arr) == 0 {
+		return nil
+	}
+	return handleCcsmpError(func() SolClientReturnCode {
+		return C.solClient_msg_setXml(messageP, unsafe.Pointer(&arr[0]), C.solClient_uint32_t(len(arr)))
+	})
+}
+
 // SolClientMessageSetBinaryAttachmentAsBytes function
 func SolClientMessageSetBinaryAttachmentAsBytes(messageP SolClientMessagePt, arr []byte) *SolClientErrorInfoWrapper {
 	return handleCcsmpError(func() SolClientReturnCode {

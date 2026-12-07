@@ -231,6 +231,28 @@ var _ = Describe("Local MessageBuilder Tests", func() {
 			Expect(ok).To(BeTrue())
 			Expect(content).To(Equal(payload))
 		})
+		It("should be able to build/retrieve XML content payloads", func() {
+			payload := []byte(`{"hello":"world"}`)
+			message, err := messageBuilder.BuildWithXMLPayload(payload)
+			Expect(err).ToNot(HaveOccurred())
+			// Reading the payload both as text and as the same bytes is what tells the XML
+			// content part from the binary attachment: an SDT string does not read back as
+			// the same bytes, and raw bytes do not read back as text.
+			content, ok := message.GetPayloadAsString()
+			Expect(ok).To(BeTrue())
+			Expect(content).To(Equal(string(payload)))
+			contentBytes, ok := message.GetPayloadAsBytes()
+			Expect(ok).To(BeTrue())
+			Expect(contentBytes).To(Equal(payload))
+		})
+		It("should be able to build/retrieve an empty XML content payload", func() {
+			message, err := messageBuilder.BuildWithXMLPayload(nil)
+			Expect(err).ToNot(HaveOccurred())
+			content, ok := message.GetPayloadAsString()
+			// an empty payload does not set the XML content part
+			Expect(ok).To(BeFalse())
+			Expect(content).To(Equal(""))
+		})
 		It("should be able to build/retrieve byte array payloads", func() {
 			payload := []byte("hello world")
 			message, err := messageBuilder.BuildWithByteArrayPayload(payload)

@@ -268,6 +268,21 @@ func (builder *OutboundMessageBuilderImpl) BuildWithStringPayload(payload string
 	return msg, nil
 }
 
+// BuildWithXMLPayload builds a new message with the payload in the XML content part.
+// Returns the built message or an error if one occurred.
+// Returns solace/solace.*InvalidConfigurationError if an invalid configuration is provided.
+func (builder *OutboundMessageBuilderImpl) BuildWithXMLPayload(payload []byte, additionalConfiguration ...config.MessagePropertiesConfigurationProvider) (message.OutboundMessage, error) {
+	msg, err := builder.build(additionalConfiguration...)
+	if err != nil {
+		return nil, err
+	}
+	errorInfo := ccsmp.SolClientMessageSetXMLAttachmentAsBytes(msg.messagePointer, payload)
+	if errorInfo != nil {
+		return nil, core.ToNativeError(errorInfo, "encountered error while allocating message: ")
+	}
+	return msg, nil
+}
+
 // BuildWithMapPayload builds a new message with a SDTMap payload.
 // If invalid data, ie. data not allowed as SDTData, is found in the
 // map, this function will return a nil OutboundMessage and an error.
