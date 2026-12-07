@@ -42,6 +42,16 @@ type OutboundMessageBuilder interface {
 	// last in the list taking precedence.
 	// Returns solace/errors.*InvalidConfigurationError if an invalid configuration is provided.
 	BuildWithStringPayload(payload string, additionalConfiguration ...config.MessagePropertiesConfigurationProvider) (message message.OutboundMessage, err error)
+	// BuildWithXMLPayload builds a new message with the payload in the XML content part
+	// instead of the binary attachment.
+	// Accepts additional configuration providers to apply only to the built message, with the
+	// last in the list taking precedence.
+	// The XML content part is the part a JMS TextMessage body is carried in when the
+	// connection factory leaves text-msg-xml-payload at its default of true, so this is the
+	// method to use for a payload that a JMS-compatible subscriber is expected to read as a
+	// text body. An empty payload leaves the part unset.
+	// Returns solace/errors.*InvalidConfigurationError if an invalid configuration is provided.
+	BuildWithXMLPayload(payload []byte, additionalConfiguration ...config.MessagePropertiesConfigurationProvider) (message message.OutboundMessage, err error)
 	// BuildWithMapPayload builds a new message with a SDTMap payload.
 	// Accepts additional configuration providers to apply only to the built message, with the
 	// last in the list taking precedence.

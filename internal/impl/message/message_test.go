@@ -65,6 +65,34 @@ func TestInboundMessageFree(t *testing.T) {
 	}
 }
 
+// Payload
+
+func TestBuildWithXMLPayload(t *testing.T) {
+	payload := []byte(`{"hello":"world"}`)
+	msg, err := NewOutboundMessageBuilder().BuildWithXMLPayload(payload)
+	if err != nil {
+		t.Fatalf("did not expect error, got %s", err.Error())
+	}
+	defer msg.Dispose()
+	if content, ok := msg.GetPayloadAsString(); !ok || content != string(payload) {
+		t.Errorf("expected payload %q as string, got %q, ok %t", payload, content, ok)
+	}
+	if content, ok := msg.GetPayloadAsBytes(); !ok || string(content) != string(payload) {
+		t.Errorf("expected payload %q as bytes, got %q, ok %t", payload, content, ok)
+	}
+}
+
+func TestBuildWithEmptyXMLPayload(t *testing.T) {
+	msg, err := NewOutboundMessageBuilder().BuildWithXMLPayload(nil)
+	if err != nil {
+		t.Fatalf("did not expect error, got %s", err.Error())
+	}
+	defer msg.Dispose()
+	if content, ok := msg.GetPayloadAsString(); ok {
+		t.Errorf("expected no payload, got %q", content)
+	}
+}
+
 // Distributed Tracing
 
 func TestSetCreationTraceContext(t *testing.T) {
